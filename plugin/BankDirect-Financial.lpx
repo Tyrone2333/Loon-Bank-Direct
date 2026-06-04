@@ -1,0 +1,169 @@
+#!name = 🏦 银行直连 (Bank Direct · 全国+城商行+广东/福建地方)
+#!desc = 让国内银行 App 走直连、返回真实 IP、禁止 MitM。覆盖 18 家全国性银行 + 主流城商行 + 广东/福建地方性银行。规则集引用 blackmatrix7 Ruleset，未覆盖的银行用官方域名补充。
+#!author = Enzo
+#!icon = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Bypass.png
+#!system = iOS,iPadOS,macOS
+#!date = 2026-06-04
+
+# ============================================================
+# 🏦 银行直连配置 · Bank Direct (Financial Edition)
+# ------------------------------------------------------------
+# 【作用】让国内银行 App 全程走直连，不经过代理节点，避免：
+#   · 代理 IP 异地登录 → 风控、验证码轰炸、甚至冻结
+#   · 虚拟 IP (198.18.x.x) → App 报“网络异常 / 无法连接”
+#   · MitM 证书解密      → App 报“证书错误 / 安全校验失败”
+#
+# 【三段协同工作】
+#   [General] always-real-ip  让银行域名返回真实解析 IP（非 Fake-IP）
+#   [General] skip-proxy      在 TUN 层直接放行，从源头规避代理检测
+#   [Rule]    RULE-SET/DIRECT 命中银行域名 → 强制直连，不走代理
+#   [MitM]    hostname -域名   排除银行域名的证书解密
+#
+# 【覆盖范围】
+#   · 全国性银行 18 家（10 家引用 blackmatrix7 规则集 + 8 家官方域名补充）
+#   · 主流城市商业银行 20 家
+#   · 广东地方性银行 7 家 / 福建地方性银行 6 家
+#
+# 【数据来源】
+#   · 大型银行：blackmatrix7/ios_rule_script 规则集（随仓库自动更新）
+#   · 其余银行：各行官网 / 上市公告核对的官方域名（DOMAIN-SUFFIX）
+#
+# 【使用前提】
+#   · Loon 已开启 DNS 解析与 MitM（仅需信任 CA，无需对银行域名解密）
+#   · 直连策略名为 DIRECT；如你的配置用其他名称，请整体替换 DIRECT
+#
+# ⚠️ 仅用于让银行 App 正常使用，不涉及任何抓包 / 破解 / 改包。
+# ============================================================
+
+[General]
+# > 强制真实 IP：银行 App 必须拿到真实解析 IP，否则会报网络异常
+always-real-ip = %APPEND% *.icbc.com.cn, *.abchina.com, *.abchina.com.cn, *.boc.cn, *.bankofchina.com, *.ccb.com, *.bankcomm.com, *.psbc.com, *.cmbchina.com, *.cmburl.cn, *.citicbank.com, *.ecitic.com, *.cebbank.com, *.hxb.com.cn, *.cmbc.com.cn, *.cgbchina.com.cn, *.gdb.com.cn, *.pingan.com, *.pingan.com.cn, *.spdb.com.cn, *.cib.com.cn, *.cibfund.com, *.hfbank.com.cn, *.czbank.com, *.cbhb.com.cn, *.bankofbeijing.com.cn, *.bosc.cn, *.jsbchina.cn, *.nbcb.com.cn, *.njcb.com.cn, *.hzbank.com.cn, *.hsbank.com.cn, *.shengjingbank.com.cn, *.bankoftianjin.com, *.cscb.cn, *.bocd.com.cn, *.cqcbank.com, *.qdccb.com, *.suzhoubank.com, *.hrbb.com.cn, *.zybank.com.cn, *.zzbank.cn, *.bankgy.cn, *.xacbank.com, *.qlbchina.com, *.gdrcu.com, *.gzcb.com.cn, *.grcbank.com, *.grcbank.net, *.dongguanbank.com, *.dongguanbank.cn, *.drcbank.com, *.gdnybank.com, *.ghbank.com.cn, *.fjnx.com.cn, *.xmccb.com, *.fjhxbank.com, *.xib.com.cn, *.xmbankonline.com, *.qzccb.com
+
+# > 跳过代理 (skip-proxy)：在 TUN 层直接放行银行流量
+skip-proxy = %APPEND% *.icbc.com.cn, *.abchina.com, *.abchina.com.cn, *.boc.cn, *.bankofchina.com, *.ccb.com, *.bankcomm.com, *.psbc.com, *.cmbchina.com, *.cmburl.cn, *.citicbank.com, *.ecitic.com, *.cebbank.com, *.hxb.com.cn, *.cmbc.com.cn, *.cgbchina.com.cn, *.gdb.com.cn, *.pingan.com, *.pingan.com.cn, *.spdb.com.cn, *.cib.com.cn, *.cibfund.com, *.hfbank.com.cn, *.czbank.com, *.cbhb.com.cn, *.bankofbeijing.com.cn, *.bosc.cn, *.jsbchina.cn, *.nbcb.com.cn, *.njcb.com.cn, *.hzbank.com.cn, *.hsbank.com.cn, *.shengjingbank.com.cn, *.bankoftianjin.com, *.cscb.cn, *.bocd.com.cn, *.cqcbank.com, *.qdccb.com, *.suzhoubank.com, *.hrbb.com.cn, *.zybank.com.cn, *.zzbank.cn, *.bankgy.cn, *.xacbank.com, *.qlbchina.com, *.gdrcu.com, *.gzcb.com.cn, *.grcbank.com, *.grcbank.net, *.dongguanbank.com, *.dongguanbank.cn, *.drcbank.com, *.gdnybank.com, *.ghbank.com.cn, *.fjnx.com.cn, *.xmccb.com, *.fjhxbank.com, *.xib.com.cn, *.xmbankonline.com, *.qzccb.com
+
+[Rule]
+# ===== 全国性银行（引用 blackmatrix7 现成规则集，直连）=====
+# 工商银行 ICBC
+RULE-SET,https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/ICBC/ICBC.list,DIRECT
+# 农业银行 ABC
+RULE-SET,https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/ABC/ABC.list,DIRECT
+# 中国银行 BOC
+RULE-SET,https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/BOC/BOC.list,DIRECT
+# 建设银行 CCB
+RULE-SET,https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/CCB/CCB.list,DIRECT
+# 交通银行 BOCOM
+RULE-SET,https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/BOCOM/BOCOM.list,DIRECT
+# 邮储银行 PSBC
+RULE-SET,https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/PSBC/PSBC.list,DIRECT
+# 招商银行 CMB
+RULE-SET,https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/CMB/CMB.list,DIRECT
+# 光大银行 CEB
+RULE-SET,https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/CEB/CEB.list,DIRECT
+# 广发银行 CGB（gdb.com.cn / cgbchina）
+RULE-SET,https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/CGB/CGB.list,DIRECT
+# 平安银行 PingAn
+RULE-SET,https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/PingAn/PingAn.list,DIRECT
+
+# ===== 全国性银行（blackmatrix7 暂无规则集，用官方域名直连补充）=====
+# 中信银行 CITIC
+DOMAIN-SUFFIX,citicbank.com,DIRECT
+DOMAIN-SUFFIX,ecitic.com,DIRECT
+DOMAIN-SUFFIX,citicbank.com.cn,DIRECT
+# 民生银行 CMBC
+DOMAIN-SUFFIX,cmbc.com.cn,DIRECT
+DOMAIN-SUFFIX,minsheng.com,DIRECT
+# 浦发银行 SPDB
+DOMAIN-SUFFIX,spdb.com.cn,DIRECT
+DOMAIN-SUFFIX,95528.com,DIRECT
+# 华夏银行 HXB
+DOMAIN-SUFFIX,hxb.com.cn,DIRECT
+DOMAIN-SUFFIX,95577.com,DIRECT
+# 兴业银行 CIB（总部福建，全国性）
+DOMAIN-SUFFIX,cib.com.cn,DIRECT
+DOMAIN-SUFFIX,cibfund.com,DIRECT
+DOMAIN-SUFFIX,95561.com,DIRECT
+# 恒丰银行 HFBank
+DOMAIN-SUFFIX,hfbank.com.cn,DIRECT
+# 浙商银行 CZBank
+DOMAIN-SUFFIX,czbank.com,DIRECT
+# 渤海银行 CBHB
+DOMAIN-SUFFIX,cbhb.com.cn,DIRECT
+
+# ===== 主流城市商业银行（城商行，域名直连）=====
+# 北京银行 Bank of Beijing
+DOMAIN-SUFFIX,bankofbeijing.com.cn,DIRECT
+# 上海银行 Bank of Shanghai
+DOMAIN-SUFFIX,bosc.cn,DIRECT
+# 江苏银行 Bank of Jiangsu
+DOMAIN-SUFFIX,jsbchina.cn,DIRECT
+# 宁波银行 Bank of Ningbo
+DOMAIN-SUFFIX,nbcb.com.cn,DIRECT
+DOMAIN-SUFFIX,nbcb.cn,DIRECT
+# 南京银行 Bank of Nanjing
+DOMAIN-SUFFIX,njcb.com.cn,DIRECT
+# 杭州银行 Bank of Hangzhou
+DOMAIN-SUFFIX,hzbank.com.cn,DIRECT
+# 徽商银行 Huishang Bank
+DOMAIN-SUFFIX,hsbank.com.cn,DIRECT
+# 盛京银行 Shengjing Bank
+DOMAIN-SUFFIX,shengjingbank.com.cn,DIRECT
+# 天津银行 Bank of Tianjin
+DOMAIN-SUFFIX,bankoftianjin.com,DIRECT
+# 长沙银行 Bank of Changsha
+DOMAIN-SUFFIX,cscb.cn,DIRECT
+# 成都银行 Bank of Chengdu
+DOMAIN-SUFFIX,bocd.com.cn,DIRECT
+# 重庆银行 Bank of Chongqing
+DOMAIN-SUFFIX,cqcbank.com,DIRECT
+# 青岛银行 Bank of Qingdao
+DOMAIN-SUFFIX,qdccb.com,DIRECT
+# 苏州银行 Bank of Suzhou
+DOMAIN-SUFFIX,suzhoubank.com,DIRECT
+# 哈尔滨银行 Harbin Bank
+DOMAIN-SUFFIX,hrbb.com.cn,DIRECT
+# 中原银行 Zhongyuan Bank
+DOMAIN-SUFFIX,zybank.com.cn,DIRECT
+# 郑州银行 Bank of Zhengzhou
+DOMAIN-SUFFIX,zzbank.cn,DIRECT
+# 贵阳银行 Bank of Guiyang
+DOMAIN-SUFFIX,bankgy.cn,DIRECT
+# 西安银行 Bank of Xi'an
+DOMAIN-SUFFIX,xacbank.com,DIRECT
+# 齐鲁银行 Qilu Bank
+DOMAIN-SUFFIX,qlbchina.com,DIRECT
+
+# ===== 广东地方性银行（域名直连）=====
+# 广东农信（广东省农村信用社）
+DOMAIN-SUFFIX,gdrcu.com,DIRECT
+# 广州银行 Bank of Guangzhou
+DOMAIN-SUFFIX,gzcb.com.cn,DIRECT
+# 广州农商银行（珠江银行）Guangzhou Rural Commercial Bank
+DOMAIN-SUFFIX,grcbank.com,DIRECT
+DOMAIN-SUFFIX,grcbank.net,DIRECT
+# 东莞银行 Bank of Dongguan
+DOMAIN-SUFFIX,dongguanbank.com,DIRECT
+DOMAIN-SUFFIX,dongguanbank.cn,DIRECT
+# 东莞农商银行 Dongguan Rural Commercial Bank
+DOMAIN-SUFFIX,drcbank.com,DIRECT
+# 广东南粤银行 Guangdong Nanyue Bank
+DOMAIN-SUFFIX,gdnybank.com,DIRECT
+# 广东华兴银行 Guangdong Huaxing Bank
+DOMAIN-SUFFIX,ghbank.com.cn,DIRECT
+
+# ===== 福建地方性银行（域名直连）=====
+# 福建农信（福建省农村信用社）
+DOMAIN-SUFFIX,fjnx.com.cn,DIRECT
+# 厦门银行 Bank of Xiamen
+DOMAIN-SUFFIX,xmccb.com,DIRECT
+# 福建海峡银行 Fujian Haixia Bank
+DOMAIN-SUFFIX,fjhxbank.com,DIRECT
+# 厦门国际银行 Xiamen International Bank
+DOMAIN-SUFFIX,xib.com.cn,DIRECT
+DOMAIN-SUFFIX,xmbankonline.com,DIRECT
+# 泉州银行 Bank of Quanzhou
+DOMAIN-SUFFIX,qzccb.com,DIRECT
+
+[MitM]
+# 禁止对银行域名进行证书解密（MitM），避免 App 检测到证书错误
+hostname = %APPEND% -*.icbc.com.cn, -*.abchina.com, -*.abchina.com.cn, -*.boc.cn, -*.bankofchina.com, -*.ccb.com, -*.bankcomm.com, -*.psbc.com, -*.cmbchina.com, -*.cmburl.cn, -*.citicbank.com, -*.ecitic.com, -*.cebbank.com, -*.hxb.com.cn, -*.cmbc.com.cn, -*.cgbchina.com.cn, -*.gdb.com.cn, -*.pingan.com, -*.pingan.com.cn, -*.spdb.com.cn, -*.cib.com.cn, -*.cibfund.com, -*.hfbank.com.cn, -*.czbank.com, -*.cbhb.com.cn, -*.bankofbeijing.com.cn, -*.bosc.cn, -*.jsbchina.cn, -*.nbcb.com.cn, -*.njcb.com.cn, -*.hzbank.com.cn, -*.hsbank.com.cn, -*.shengjingbank.com.cn, -*.bankoftianjin.com, -*.cscb.cn, -*.bocd.com.cn, -*.cqcbank.com, -*.qdccb.com, -*.suzhoubank.com, -*.hrbb.com.cn, -*.zybank.com.cn, -*.zzbank.cn, -*.bankgy.cn, -*.xacbank.com, -*.qlbchina.com, -*.gdrcu.com, -*.gzcb.com.cn, -*.grcbank.com, -*.grcbank.net, -*.dongguanbank.com, -*.dongguanbank.cn, -*.drcbank.com, -*.gdnybank.com, -*.ghbank.com.cn, -*.fjnx.com.cn, -*.xmccb.com, -*.fjhxbank.com, -*.xib.com.cn, -*.xmbankonline.com, -*.qzccb.com
