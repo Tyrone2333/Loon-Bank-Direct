@@ -1,5 +1,5 @@
 #!name = 🏦 银行直连 (Bank Direct · 全国+城商行+广东/福建地方)
-#!desc = 让国内银行 App 走直连、返回真实 IP、禁止 MitM。覆盖 18 家全国性银行 + 主流城商行 + 广东/福建地方性银行。规则集引用 blackmatrix7 Ruleset，未覆盖的银行用官方域名补充。
+#!desc = 让国内银行 App 走直连、返回真实 IP、禁止 MitM。覆盖 18 家全国性银行 + 主流城商行 + 广东/福建地方性银行。全部规则内置为 DOMAIN-SUFFIX 直连（域名整理自 blackmatrix7 规则集 + 各行官网）。
 #!author = Enzo
 #!icon = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Bypass.png
 #!system = iOS,iPadOS,macOS
@@ -16,20 +16,20 @@
 # 【三段协同工作】
 #   [General] always-real-ip  让银行域名返回真实解析 IP（非 Fake-IP）
 #   [General] skip-proxy      在 TUN 层直接放行，从源头规避代理检测
-#   [Rule]    RULE-SET/DIRECT 命中银行域名 → 强制直连，不走代理
+#   [Rule]    DOMAIN-SUFFIX/DIRECT 命中银行域名 → 强制直连，不走代理
 #   [MitM]    hostname -域名   排除银行域名的证书解密
 #
+# 【为什么不用 RULE-SET 远程规则集】
+#   Loon 插件(.plugin/.lpx)的 [Rule] 段【不支持】远程 RULE-SET，
+#   远程规则集只能写在主配置的 [Remote Rule] 段。因此本插件把
+#   blackmatrix7 各银行规则集的域名全部内置为 DOMAIN-SUFFIX，确保生效。
+#
 # 【覆盖范围】
-#   · 全国性银行 18 家（10 家引用 blackmatrix7 规则集 + 8 家官方域名补充）
+#   · 全国性银行 18 家（10 家域名取自 blackmatrix7 + 8 家官网补充）
 #   · 主流城市商业银行 20 家
 #   · 广东地方性银行 7 家 / 福建地方性银行 6 家
 #
-# 【数据来源】
-#   · 大型银行：blackmatrix7/ios_rule_script 规则集（随仓库自动更新）
-#   · 其余银行：各行官网 / 上市公告核对的官方域名（DOMAIN-SUFFIX）
-#
 # 【使用前提】
-#   · Loon 已开启 DNS 解析与 MitM（仅需信任 CA，无需对银行域名解密）
 #   · 直连策略名为 DIRECT；如你的配置用其他名称，请整体替换 DIRECT
 #
 # ⚠️ 仅用于让银行 App 正常使用，不涉及任何抓包 / 破解 / 改包。
@@ -43,29 +43,93 @@ always-real-ip = %APPEND% *.icbc.com.cn, *.abchina.com, *.abchina.com.cn, *.boc.
 skip-proxy = %APPEND% *.icbc.com.cn, *.abchina.com, *.abchina.com.cn, *.boc.cn, *.bankofchina.com, *.ccb.com, *.bankcomm.com, *.psbc.com, *.cmbchina.com, *.cmburl.cn, *.citicbank.com, *.ecitic.com, *.cebbank.com, *.hxb.com.cn, *.cmbc.com.cn, *.cgbchina.com.cn, *.gdb.com.cn, *.pingan.com, *.pingan.com.cn, *.spdb.com.cn, *.cib.com.cn, *.cibfund.com, *.hfbank.com.cn, *.czbank.com, *.cbhb.com.cn, *.bankofbeijing.com.cn, *.bosc.cn, *.jsbchina.cn, *.nbcb.com.cn, *.njcb.com.cn, *.hzbank.com.cn, *.hsbank.com.cn, *.shengjingbank.com.cn, *.bankoftianjin.com, *.cscb.cn, *.bocd.com.cn, *.cqcbank.com, *.qdccb.com, *.suzhoubank.com, *.hrbb.com.cn, *.zybank.com.cn, *.zzbank.cn, *.bankgy.cn, *.xacbank.com, *.qlbchina.com, *.gdrcu.com, *.gzcb.com.cn, *.grcbank.com, *.grcbank.net, *.dongguanbank.com, *.dongguanbank.cn, *.drcbank.com, *.gdnybank.com, *.ghbank.com.cn, *.fjnx.com.cn, *.xmccb.com, *.fjhxbank.com, *.xib.com.cn, *.xmbankonline.com, *.qzccb.com
 
 [Rule]
-# ===== 全国性银行（引用 blackmatrix7 现成规则集，直连）=====
-# 工商银行 ICBC
-RULE-SET,https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/ICBC/ICBC.list,DIRECT
-# 农业银行 ABC
-RULE-SET,https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/ABC/ABC.list,DIRECT
-# 中国银行 BOC
-RULE-SET,https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/BOC/BOC.list,DIRECT
-# 建设银行 CCB
-RULE-SET,https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/CCB/CCB.list,DIRECT
-# 交通银行 BOCOM
-RULE-SET,https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/BOCOM/BOCOM.list,DIRECT
-# 邮储银行 PSBC
-RULE-SET,https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/PSBC/PSBC.list,DIRECT
-# 招商银行 CMB
-RULE-SET,https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/CMB/CMB.list,DIRECT
-# 光大银行 CEB
-RULE-SET,https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/CEB/CEB.list,DIRECT
-# 广发银行 CGB（gdb.com.cn / cgbchina）
-RULE-SET,https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/CGB/CGB.list,DIRECT
-# 平安银行 PingAn
-RULE-SET,https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/PingAn/PingAn.list,DIRECT
+# ⚠️ 注意：Loon 插件的 [Rule] 段不支持远程 RULE-SET（仅主配置的 [Remote Rule] 段支持），
+#         因此这里把 blackmatrix7 各银行规则集的域名直接内置为 DOMAIN-SUFFIX 直连规则。
 
-# ===== 全国性银行（blackmatrix7 暂无规则集，用官方域名直连补充）=====
+# ===== 全国性银行（域名提取自 blackmatrix7 规则集，直连）=====
+# 工商银行 ICBC
+DOMAIN-SUFFIX,95588.com,DIRECT
+DOMAIN-SUFFIX,95588.com.cn,DIRECT
+DOMAIN-SUFFIX,icbc.com.cn,DIRECT
+DOMAIN-SUFFIX,icbc-ltd.com,DIRECT
+DOMAIN-SUFFIX,icbc.com.mo,DIRECT
+DOMAIN-SUFFIX,icbc.com.hk,DIRECT
+DOMAIN-SUFFIX,icbcasia.com,DIRECT
+DOMAIN-SUFFIX,icbci.com.hk,DIRECT
+DOMAIN-SUFFIX,icbccs.com.cn,DIRECT
+DOMAIN-SUFFIX,dccnet.com.cn,DIRECT
+# 农业银行 ABC
+DOMAIN-SUFFIX,95599.cn,DIRECT
+DOMAIN-SUFFIX,abchina.com,DIRECT
+DOMAIN-SUFFIX,abchina.com.cn,DIRECT
+DOMAIN-SUFFIX,openaboc.cn,DIRECT
+DOMAIN-SUFFIX,openaboc.com,DIRECT
+DOMAIN-SUFFIX,openaboc.com.cn,DIRECT
+# 中国银行 BOC
+DOMAIN-SUFFIX,boc.cn,DIRECT
+DOMAIN-SUFFIX,bankofchina.com,DIRECT
+DOMAIN-SUFFIX,bank-of-china.com,DIRECT
+DOMAIN-SUFFIX,bochk.com,DIRECT
+DOMAIN-SUFFIX,bochkonline.com,DIRECT
+DOMAIN-SUFFIX,bocichina.com,DIRECT
+DOMAIN-SUFFIX,bocim.com,DIRECT
+DOMAIN-SUFFIX,bocservices.com.cn,DIRECT
+# 建设银行 CCB
+DOMAIN-SUFFIX,ccb.com,DIRECT
+DOMAIN-SUFFIX,ccb.cn,DIRECT
+DOMAIN-SUFFIX,ccb.com.cn,DIRECT
+DOMAIN-SUFFIX,ccbfund.cn,DIRECT
+DOMAIN-SUFFIX,ccbfund.com,DIRECT
+DOMAIN-SUFFIX,ccbhome.cn,DIRECT
+DOMAIN-SUFFIX,ccbtrust.com.cn,DIRECT
+DOMAIN-SUFFIX,ccbintl.com.hk,DIRECT
+# 交通银行 BOCOM
+DOMAIN-SUFFIX,95559.com.cn,DIRECT
+DOMAIN-SUFFIX,95559.sh.cn,DIRECT
+DOMAIN-SUFFIX,bankcomm.com,DIRECT
+DOMAIN-SUFFIX,bankcomm.com.hk,DIRECT
+DOMAIN-SUFFIX,bankcomm.com.mo,DIRECT
+DOMAIN-SUFFIX,bankcomm.com.tw,DIRECT
+# 邮储银行 PSBC
+DOMAIN-SUFFIX,95580.net,DIRECT
+DOMAIN-SUFFIX,psbc.com,DIRECT
+DOMAIN-SUFFIX,psbcoa.com.cn,DIRECT
+# 招商银行 CMB
+DOMAIN-SUFFIX,95555.com,DIRECT
+DOMAIN-SUFFIX,cmbchina.com,DIRECT
+DOMAIN-SUFFIX,cmbchina.cn,DIRECT
+DOMAIN-SUFFIX,cmbchina.biz,DIRECT
+DOMAIN-SUFFIX,cmburl.cn,DIRECT
+DOMAIN-SUFFIX,cmbimg.com,DIRECT
+DOMAIN-SUFFIX,cmbimg.cn,DIRECT
+DOMAIN-SUFFIX,cmbi.com.hk,DIRECT
+DOMAIN-SUFFIX,cmbwinglungbank.com,DIRECT
+DOMAIN-SUFFIX,8008205555.com,DIRECT
+DOMAIN-SUFFIX,8008205555.cn,DIRECT
+# 光大银行 CEB
+DOMAIN-SUFFIX,cebbank.com,DIRECT
+DOMAIN-SUFFIX,ebchina.com,DIRECT
+DOMAIN-SUFFIX,everbright.com,DIRECT
+DOMAIN-SUFFIX,ebf.com.cn,DIRECT
+DOMAIN-SUFFIX,ebscn.com,DIRECT
+DOMAIN-SUFFIX,ebtrust.com,DIRECT
+# 广发银行 CGB
+DOMAIN-SUFFIX,95508.com,DIRECT
+DOMAIN-SUFFIX,cgbchina.com.cn,DIRECT
+DOMAIN-SUFFIX,cgbchina.cn,DIRECT
+DOMAIN-SUFFIX,gdb.com.cn,DIRECT
+# 平安银行 PingAn
+DOMAIN-SUFFIX,pingan.com,DIRECT
+DOMAIN-SUFFIX,pingan.com.cn,DIRECT
+DOMAIN-SUFFIX,pingan.com.hk,DIRECT
+DOMAIN-SUFFIX,pinganonline.com.cn,DIRECT
+DOMAIN-SUFFIX,95511.com,DIRECT
+DOMAIN-SUFFIX,4008880999.com,DIRECT
+DOMAIN-SUFFIX,4008880999.cn,DIRECT
+DOMAIN-SUFFIX,orgbank.com.cn,DIRECT
+DOMAIN-SUFFIX,yqb.com,DIRECT
+
+# ===== 全国性银行（官方域名直连补充）=====
 # 中信银行 CITIC
 DOMAIN-SUFFIX,citicbank.com,DIRECT
 DOMAIN-SUFFIX,ecitic.com,DIRECT

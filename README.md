@@ -23,11 +23,13 @@
 插件通过四个部分协同，确保银行域名 100% 直连且不被干扰：
 
 ```
-[General] always-real-ip   → 银行域名返回真实 IP（非 Fake-IP）
-[General] skip-proxy       → TUN 层直接放行，从源头规避代理检测
-[Rule]    RULE-SET/DIRECT  → 命中银行域名强制直连
-[MitM]    hostname -域名    → 排除银行域名的证书解密
+[General] always-real-ip      → 银行域名返回真实 IP（非 Fake-IP）
+[General] skip-proxy          → TUN 层直接放行，从源头规避代理检测
+[Rule]    DOMAIN-SUFFIX/DIRECT → 命中银行域名强制直连
+[MitM]    hostname -域名        → 排除银行域名的证书解密
 ```
+
+> 📌 **关于 RULE-SET**：Loon 插件（`.plugin`/`.lpx`）的 `[Rule]` 段**不支持**远程 `RULE-SET`（远程规则集只能写在主配置的 `[Remote Rule]` 段）。因此本插件没有使用 `RULE-SET`，而是把各银行的域名**直接内置**为 `DOMAIN-SUFFIX` 规则，确保在插件内 100% 生效。
 
 ---
 
@@ -35,7 +37,7 @@
 
 ### 全国性银行（18 家）
 
-**引用 [blackmatrix7](https://github.com/blackmatrix7/ios_rule_script) 规则集（10 家，随上游自动更新）**
+**域名整理自 [blackmatrix7](https://github.com/blackmatrix7/ios_rule_script) 规则集（10 家）**
 
 工商银行 · 农业银行 · 中国银行 · 建设银行 · 交通银行 · 邮储银行 · 招商银行 · 光大银行 · 广发银行 · 平安银行
 
@@ -85,14 +87,19 @@
 
 ## 数据来源与维护
 
-| 类型 | 来源 | 更新方式 |
+| 类型 | 来源 | 说明 |
 | --- | --- | --- |
-| 大型银行规则集 | [blackmatrix7/ios_rule_script](https://github.com/blackmatrix7/ios_rule_script) | `RULE-SET` 引用，上游更新后自动生效 |
-| 其余银行域名 | 各行官网 / 上市公告核对 | 手动维护 `DOMAIN-SUFFIX` |
+| 大型银行域名 | 整理自 [blackmatrix7/ios_rule_script](https://github.com/blackmatrix7/ios_rule_script) 各银行规则集 | 内置为 `DOMAIN-SUFFIX`，上游更新后需手动同步 |
+| 其余银行域名 | 各行官网 / 上市公告核对 | 内置为 `DOMAIN-SUFFIX` |
+
+> 所有规则均**内置**在插件内，不依赖远程规则集，因此离线/无网时也能正常加载；代价是上游域名变动时需要手动更新插件。
 
 ---
 
 ## 常见问题
+
+**Q：之前用 RULE-SET 为什么不生效？**
+A：Loon 插件的 `[Rule]` 段不支持远程 `RULE-SET`，那些行会被静默忽略。本版本已改为内置 `DOMAIN-SUFFIX`，问题已解决。
 
 **Q：某家银行 App 仍然异常 / 部分功能加载不出来？**
 A：该 App 可能使用了未收录的子域名或第三方 CDN。打开 Loon 的**请求日志**，找到加载失败的域名，在 `[Rule]` 段补一条 `DOMAIN-SUFFIX,<域名>,DIRECT`，并同步加入 `[General]` 和 `[MitM]` 列表即可。
@@ -100,8 +107,8 @@ A：该 App 可能使用了未收录的子域名或第三方 CDN。打开 Loon �
 **Q：和我现有的去广告 / 分流插件冲突吗？**
 A：不冲突。本插件只针对银行域名追加直连规则，且 `[Rule]` 段在匹配到银行域名时优先命中直连，不影响其他流量。
 
-**Q：城商行为什么用域名而不是规则集？**
-A：blackmatrix7 仅为大型银行维护了独立规则集，城商行和地方银行没有现成规则集，因此使用官方域名 `DOMAIN-SUFFIX` 直连。
+**Q：城商行为什么也用域名？**
+A：blackmatrix7 只为大型银行维护了规则集，城商行和地方银行没有现成规则集；加上插件本身不支持远程规则集，因此全部统一用官方域名 `DOMAIN-SUFFIX` 直连。
 
 ---
 
